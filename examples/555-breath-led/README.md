@@ -60,7 +60,7 @@
 | 顶层铜 vs 钢网 | 25 匹配 | 27 匹配 |
 | 钻孔 | — | PTH 17（0.305×6 过孔、0.7×4、0.9×2、1.2×3、1.6×2）；NPTH 2 |
 
-整改前/后完整 JSON：[gerber_check_before.json](./gerber_check_before.json)、[gerber_check_after.json](./gerber_check_after.json)。
+整改前/后完整 JSON：[gerber_check_before.json](./gerber_check_before.json)、[gerber_check_after.json](./gerber_check_after.json)。整改前/后的 Gerber 也都保留在仓库：`gerber_before_fix/`（旧版 v7，丝印压开窗 2 簇）与 `gerber/`（定稿版），可分别重跑 `gerber_check.py` 复现 2 簇 → 0 簇。
 PCB DRC 与 Gerber 复验前执行过「保存 → 关闭 → 重开」cycle，确认结果不是缓存。
 
 **注**：`gerber_check.py` 按 50 px/mm 栅格逐像素比对，判定只看输出数字，不要只看退出码（检出缺陷时退出码仍可能为 0）。
@@ -68,9 +68,11 @@ PCB DRC 与 Gerber 复验前执行过「保存 → 关闭 → 重开」cycle，�
 ## 5. 复现步骤
 
 ```bash
-# 1) 只看 Gerber 几何核验（需 Pillow）
-python scripts/gerber_check.py examples/555-breath-led/gerber --scale 50 --json check.json
-# 预期：board 55.880 × 21.844 mm；三处 overlaps 均为 clusters 0 / total_px 0
+# 1) 只看 Gerber 几何核验（需 Pillow）——同一命令跑整改前 / 整改后
+python scripts/gerber_check.py examples/555-breath-led/gerber_before_fix --scale 50 --json check_before.json
+# 预期（旧版 v7）：顶层 丝印∩阻焊开窗 clusters 2 / total_px 42 / total_mm2 0.0168；底层 0；丝印∩钢网 0
+python scripts/gerber_check.py examples/555-breath-led/gerber --scale 50 --json check_after.json
+# 预期（定稿版）：board 55.880 × 21.844 mm；三处 overlaps 均为 clusters 0 / total_px 0
 
 # 2) 在 EDA Pro 4.1.140 中打开工程包（解压 555_Breath_V3_project.zip）
 #    原理图页运行 DRC → 0 error / 2 warn；PCB 页 DRC → 0 违规
