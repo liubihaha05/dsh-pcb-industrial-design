@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "PCB industrial design",
+    "description": "Packages the PCB industrial design skill: placement, routing, DFM and 12-gate review guidance, plus the pcb_calc, pcb_memory, pcb_gerber_check, pcb_audit and pcb_eda tools. Needs local Python 3.8+ (Pillow for Gerber geometry checks); live EasyEDA editing needs EasyEDA Pro 4.1.x with Run API Gateway enabled."
+  }
+}

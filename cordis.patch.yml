@@ -1,0 +1,4 @@
+- insert:
+    - id: pcb-industrial-design
+      name: dsh-pcb-industrial-design
+      config: {}
