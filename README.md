@@ -1,5 +1,10 @@
 # dsh-pcb-industrial-design
 
+> **参赛作品** `#嘉立创EDA AI生态热身赛` ｜ AI Agent 赛道（Agent Skill / 插件）
+> 作品：`pcb-industrial-design` PCB 工业级设计与评审技能包。本仓库是它的 DeepSeek Harness（DSH）可安装插件形态，内含技能 `v1.3.2` 完整原文。
+> 参赛交付：[目标验收表 ACCEPTANCE.md](./ACCEPTANCE.md) ｜ [模型验证记录 VALIDATION.md](./VALIDATION.md) ｜ [真实案例：555 呼吸灯板（Type-C 充电）](./examples/555-breath-led/README.md)
+> 案例实测（555 板 v9）：PCB DRC **0 违规 / 0 未布线**，Gerber 丝印∩阻焊开窗 **0 簇 / 0 px**（整改前为 2 簇 0.0168 mm²，EDA DRC 查不出，由 `gerber_check.py` 独立检出后整改归零）；原理图 DRC 0 error / 2 warn。
+
 把 `pcb-industrial-design` v1.3.2（PCB 工业级设计与评审技能）封装成 DeepSeek Harness（DSH）的 **Host-only 插件包**：技能本身随包分发，并把 5 个本地 Python 脚本注册成原生工具。
 
 - 插件版本：`1.0.0`；`engines.dsh: ^0.3.0-rc.5`（在 DSH `0.3.0-rc.5` 上实测）。
