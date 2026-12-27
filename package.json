@@ -1,1 +1,59 @@
-ewogICJuYW1lIjogImRzaC1wY2ItaW5kdXN0cmlhbC1kZXNpZ24iLAogICJ2ZXJzaW9uIjogIjEuMS4wIiwKICAiZGVzY3JpcHRpb24iOiAiUENCIGluZHVzdHJpYWwgZGVzaWduIHNraWxsIHYxLjQuMCBhcyBhIERTSCBIb3N0IGJ1bmRsZTogZW1iZWRkZWQgc2tpbGwgcGx1cyBuYXRpdmUgcGNiX2NhbGMsIHBjYl9tZW1vcnksIHBjYl9nZXJiZXJfY2hlY2ssIHBjYl9hdWRpdCBhbmQgcGNiX2VkYSB0b29scy4iLAogICJ0eXBlIjogIm1vZHVsZSIsCiAgIm1haW4iOiAiLi9pbmRleC5qcyIsCiAgImV4cG9ydHMiOiB7CiAgICAiLiI6ICIuL2luZGV4LmpzIiwKICAgICIuL3BhY2thZ2UuanNvbiI6ICIuL3BhY2thZ2UuanNvbiIsCiAgICAiLi9sb2NhbGUvKi5qc29uIjogIi4vbG9jYWxlLyouanNvbiIsCiAgICAiLi9pY29uIjogIi4vaWNvbi5zdmciCiAgfSwKICAiZmlsZXMiOiBbCiAgICAiaW5kZXguanMiLAogICAgImNvcmRpcy5wYXRjaC55bWwiLAogICAgImxvY2FsZSIsCiAgICAiaWNvbi5zdmciLAogICAgImFzc2V0cyIsCiAgICAiUkVBRE1FLm1kIiwKICAgICJDSEFOR0VMT0cubWQiLAogICAgIlJFTEVBU0lORy5tZCIsCiAgICAiTElDRU5TRSIsCiAgICAiTk9USUNFLm1kIiwKICAgICJza2lsbCIKICBdLAogICJrZXl3b3JkcyI6IFsKICAgICJkZWVwc2Vlay1oYXJuZXNzIiwKICAgICJkc2giLAogICAgImRzaC1wbHVnaW4iLAogICAgInBjYiIsCiAgICAicGNiLWRlc2lnbiIsCiAgICAiZHJjIiwKICAgICJnZXJiZXIiLAogICAgImVkYSIsCiAgICAiZWFzeWVkYSIKICBdLAogICJhdXRob3IiOiAibGl1YmloYWhhMDUiLAogICJyZXBvc2l0b3J5IjogewogICAgInR5cGUiOiAiZ2l0IiwKICAgICJ1cmwiOiAiZ2l0K2h0dHBzOi8vZ2l0aHViLmNvbS9saXViaWhhaGEwNS9kc2gtcGNiLWluZHVzdHJpYWwtZGVzaWduLmdpdCIKICB9LAogICJob21lcGFnZSI6ICJodHRwczovL2dpdGh1Yi5jb20vbGl1YmloYWhhMDUvZHNoLXBjYi1pbmR1c3RyaWFsLWRlc2lnbiNyZWFkbWUiLAogICJidWdzIjogewogICAgInVybCI6ICJodHRwczovL2dpdGh1Yi5jb20vbGl1YmloYWhhMDUvZHNoLXBjYi1pbmR1c3RyaWFsLWRlc2lnbi9pc3N1ZXMiCiAgfSwKICAiZW5naW5lcyI6IHsKICAgICJkc2giOiAiXjAuMy4wLXJjLjUiLAogICAgIm5vZGUiOiAiPj0yMiIKICB9LAogICJkc2giOiB7CiAgICAiYnVuZGxlIjogewogICAgICAicGF0Y2giOiAiLi9jb3JkaXMucGF0Y2gueW1sIgogICAgfQogIH0sCiAgInB1Ymxpc2hDb25maWciOiB7CiAgICAiYWNjZXNzIjogInB1YmxpYyIKICB9LAogICJsaWNlbnNlIjogIkFwYWNoZS0yLjAiCn0K
+{
+  "name": "dsh-pcb-industrial-design",
+  "version": "1.1.0",
+  "description": "PCB industrial design skill v1.4.0 as a DSH Host bundle: embedded skill plus native pcb_calc, pcb_memory, pcb_gerber_check, pcb_audit and pcb_eda tools.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "assets",
+    "README.md",
+    "CHANGELOG.md",
+    "RELEASING.md",
+    "LICENSE",
+    "NOTICE.md",
+    "skill"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "pcb",
+    "pcb-design",
+    "drc",
+    "gerber",
+    "eda",
+    "easyeda"
+  ],
+  "author": "liubihaha05",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liubihaha05/dsh-pcb-industrial-design.git"
+  },
+  "homepage": "https://github.com/liubihaha05/dsh-pcb-industrial-design#readme",
+  "bugs": {
+    "url": "https://github.com/liubihaha05/dsh-pcb-industrial-design/issues"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.5",
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "Apache-2.0"
+}

@@ -1,1 +1,48 @@
-IyDmnKzlnLDorrDlv4bvvIjkuKrkurrnlLvlg4/kuI7pobnnm67kuovlrp7vvIznu53kuI3lhaXlupPvvIkKLnBjYi1tZW1vcnkvCmhhYml0cy5qc29uClBST0ZJTEUubWQKcmV2aWV3LWxvZy5tZAoqX2hhYml0cyouanNvbgoqX3NuYXBzaG90Lmpzb24KKl9jaGVjayouanNvbgoKIyBQeXRob24g57yT5a2YIC8g6Jma5ouf546v5aKDCl9fcHljYWNoZV9fLwoqLnB5W2NvZF0KKi5lZ2ctaW5mby8KLnZlbnYvCnZlbnYvCmVudi8KCiMg57yW6L6R5Zmo5LiO57O757uf5paH5Lu2Ci52c2NvZGUvCi5pZGVhLwouRFNfU3RvcmUKVGh1bWJzLmRiCiouc3dwCip+CgojIEVEQSDlt6XnqIvjgIFHZXJiZXLjgIHpkrvlrZTkuI7nlJ/kuqfmlofku7bvvIjlsZ7kuo7lhbfkvZPpobnnm67vvIzkuI3lsZ7kuo7mnKzmioDog73ljIXvvIkKKi5lcHJqCiouZXByajIKKi5lcHJvCioubWlvcmEKKi5HVEwKKi5HQkwKKi5HMQoqLkcyCiouR1RTCiouR0JTCiouR1RQCiouR1RPCiouR0JPCiouR0tPCiouRFJMCiouZHJsCiouemlwCiouc2tpbGwKCiMg5omT5YyF5Lqn54mpCmRpc3QvClNIQTI1NlNVTVMudHh0Cg==
+# 本地记忆（个人画像与项目事实，绝不入库）
+.pcb-memory/
+habits.json
+PROFILE.md
+review-log.md
+*_habits*.json
+*_snapshot.json
+*_check*.json
+
+# Python 缓存 / 虚拟环境
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# EDA 工程、Gerber、钻孔与生产文件（属于具体项目，不属于本技能包）
+*.eprj
+*.eprj2
+*.epro
+*.miora
+*.GTL
+*.GBL
+*.G1
+*.G2
+*.GTS
+*.GBS
+*.GTP
+*.GTO
+*.GBO
+*.GKO
+*.DRL
+*.drl
+*.zip
+*.skill
+
+# 打包产物
+dist/
+SHA256SUMS.txt
