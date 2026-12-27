@@ -1,18 +1,11 @@
 # Changelog
 
-## Unreleased — 2026-12-25（参赛交付材料，不改插件功能）
+## Unreleased — 2026-12-27
 
-### Added
+### Changed
 
-- `ACCEPTANCE.md`：赛事立项目标 → 交付物 → 验收命令 → 预期结果 → 状态的验收表。
-- `VALIDATION.md`：模型验证记录（DeepSeek / DeepSeek-V4.1-Flash @ WorkBuddy；DSH 0.3.0-rc.5 插件自测 7 passed / 1 skip），未验证厂商明确标为待验证。
-- `examples/555-breath-led/`：555 呼吸灯（Type-C + TP4056 + TLC555）真实案例——工程压缩包、全层 Gerber、BOM、网表、整改前后 Gerber 核验 JSON、原理图/PCB 截图与复现步骤。
-- README 顶部增加参赛声明、统一话题 `#嘉立创EDA AI生态热身赛` 与交付物索引。
-
-### Notes
-
-- `skill/pcb-industrial-design/` 内嵌的 v1.3.2 原文仍未改动。
-- 555 案例为技能验证样本，不作为独立参赛作品；本案 LED 为约 8.3 s 周期慢闪，不是平滑呼吸渐变。
+- 仓库定位收敛为纯 DSH 插件：移除案例、验收表与模型验证记录，README 专注安装、工具与安全说明。
+- `skill/pcb-industrial-design/` 内嵌的 v1.3.2 原文与插件功能均未改动。
 
 ## 1.0.0 — 2026-12-25
 
