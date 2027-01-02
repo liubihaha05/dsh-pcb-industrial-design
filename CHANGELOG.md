@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 — 2027-01-02
+
+同步上游 `pcb-industrial-design` v1.9.0 的 Windows 兼容性修复：`scripts/selftest_v18.py` 的 CLI 子进程统一以 UTF-8 解码并兜底空 `stdout`，修复 Windows 下 `TypeError: argument of type 'NoneType' is not iterable`。内嵌技能继续与上游逐字节一致；DSH bundle 契约、13 个原生工具与 `engines.dsh: ^0.3.0-rc.5` 不变。
+
 ## 1.2.0 — 2027-01-02
 
 同步上游技能 `pcb-industrial-design` v1.9.0，并按 DeepSeek Harness 官方 bundle 规范把新增能力注册为原生工具。
