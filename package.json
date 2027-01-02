@@ -1,6 +1,6 @@
 {
   "name": "dsh-pcb-industrial-design",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "PCB industrial design skill v1.9.0 as a DSH Host bundle: embedded skill plus 13 native tools (pcb_calc, pcb_memory, pcb_gerber_check, pcb_audit, pcb_eda, pcb_signal_check, pcb_import, si_mtl, si_ibis, si_rf, si_baseline, si_engines, pcb_selftest).",
   "type": "module",
   "main": "./index.js",
