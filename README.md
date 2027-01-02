@@ -2,7 +2,7 @@
 
 把 `pcb-industrial-design` v1.9.0（PCB 工业级设计与评审技能）封装成 DeepSeek Harness（DSH）的 **Host-only 插件包**：技能本身随包分发，并把 13 个本地 Python 脚本入口注册成原生工具。v1.9.0 内嵌技能在 v1.4.0–v1.8.0 基础上新增真实叠层 ps 级电气时延与 lane-to-clock 到达时间、多导体 2D 准静态场解与多攻击线串扰、IBIS 解析 + 内置/ngspice/LTspice 三引擎通道瞬态、Touchstone/TDR、误差带基准与 HyperLynx 等外部引擎桥接（17 篇 references / 21 个脚本，均随包提供）。安装后即可在 DSH 会话中直接使用，无需额外配置宿主技能目录。
 
-- 插件版本：`1.2.0`；`engines.dsh: ^0.3.0-rc.5`（在 DSH `0.3.0-rc.5` 上实测）。
+- 插件版本：`1.2.1`；`engines.dsh: ^0.3.0-rc.5`（在 DSH `0.3.0-rc.5` 上实测）。
 - 无 Client/Web 界面、无 npm 依赖、无构建步骤、无安装期脚本；只依赖 Node 内置模块与本机 Python。
 - 上游技能 `v1.9.0`（Apache-2.0）原文保留在 `skill/pcb-industrial-design/`，未改一字；注册给模型的正文末尾追加了一段“DSH 宿主补充说明”。
 - 许可证：Apache-2.0（上游 `LICENSE` / `NOTICE.md` 随包保留）。
@@ -14,7 +14,7 @@
 ```sh
 dsh plugin --profile <你的profile> add dsh-pcb-industrial-design
 # 刚发布 24 小时内的版本请写明确版本号（pnpm 发布等待期）：
-dsh plugin --profile <你的profile> add dsh-pcb-industrial-design@1.2.0
+dsh plugin --profile <你的profile> add dsh-pcb-industrial-design@1.2.1
 ```
 
 也可以在 DSH Desktop 的「插件」页搜索/安装；收录进社区目录后可在 `dshmarket` 或官方 Discover 索引里一键安装。
