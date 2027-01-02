@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.0 — 2027-01-02
+
+同步上游技能 `pcb-industrial-design` v1.9.0，并按 DeepSeek Harness 官方 bundle 规范把新增能力注册为原生工具。
+
+### Added
+
+- 内嵌技能 `skill/pcb-industrial-design/` 升级至 **v1.9.0**（70 个文件，17 篇 references / 21 个脚本，逐字节等于上游）：
+  - v1.5.0：企业级信号线审查器 `pcb_signal_check.py`；
+  - v1.6.0：AD/Cadence/KiCad 统一快照导入 `pcb_import.py`；
+  - v1.7.0：真实叠层 ps 级电气时延与 lane-to-clock 到达时间、G3-lite 通道仿真 `si_timing.py`；
+  - v1.8.0：多导体 2D 准静态场解与多攻击线串扰 `si_mtl.py`、IBIS + ngspice `si_ibis.py`、Touchstone/TDR `si_rf.py`、误差带基准 `si_baseline.py`、`si_engines.py`；
+  - v1.9.0：LTspice 第三引擎（`-b` 批处理 + raw 解析）与内置 / ngspice 47 / LTspice 26.2.1 三引擎互校，`selftest_v18.py` 54 项并修正 SKIP 口径。
+- 新增 8 个原生工具（按 DSH `dsh-tools` 强制 JSON Schema 子集，沿用 argv 透传 + UTF-8 + 会话 cwd + `execFile` 不经 shell）：`pcb_signal_check`、`pcb_import`、`si_mtl`、`si_ibis`、`si_rf`、`si_baseline`、`si_engines`、`pcb_selftest`（`suite` 枚举覆盖 7 套自测/门禁）。原生工具总数 5 → **13**。
+- `DSH_HOST_NOTE` 同步列出新工具，并注明 LTspice 为免费闭源、只调用本机已安装副本不打包。
+
+### Changed
+
+- `package.json` / README / CHANGELOG / RELEASING / locale 升至 `1.2.0`，`engines.dsh: ^0.3.0-rc.5` 与 `dsh.bundle.patch` 保持不变，仍为 Host-only、无 npm 依赖、无构建/安装期脚本。
+- `index.js` 的 `metadata.version` 回退值改为 `1.9.0`；`test/plugin.test.mjs` 断言 13 个工具、v1.9.0 metadata、17 篇 references / 21 个脚本，并实测新增工具 CLI。
+
+### Notes
+
+- 内嵌技能自检：`repo_check.py` 26 项通过（SKILL.md 303 行 / references 17 篇 / scripts 21 个）、`selftest_signal` 69、`selftest_timing` 66、`selftest_engines` 35、`selftest_memory` 37、`selftest_gateway` 40 全过，`selftest_v18` PASS 52 / FAIL 0 / SKIP 2。
+- 插件自测 `node --check index.js && node test/plugin.test.mjs`（设 `PCB_TEST_GERBER_DIR`）：9 项通过 / 1 项 SKIP（网关离线）。社区目录条目与 npm 线上版本需在本版本发布后另行同步。
+
 ## 1.1.0 — 2026-12-27
 
 同步上游技能 `pcb-industrial-design` v1.4.0，并收敛为纯 DSH 插件仓库。

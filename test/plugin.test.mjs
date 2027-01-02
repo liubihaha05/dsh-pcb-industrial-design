@@ -3,7 +3,7 @@
 //   node test/plugin.test.mjs
 // Optional: set PCB_TEST_GERBER_DIR to a Gerber directory to exercise pcb_gerber_check too.
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -12,7 +12,11 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const pluginDir = path.resolve(here, '..')
 const plugin = await import(pathToFileURL(path.join(pluginDir, 'index.js')).href)
 
-const EXPECTED_TOOLS = ['pcb_audit', 'pcb_calc', 'pcb_eda', 'pcb_gerber_check', 'pcb_memory']
+const EXPECTED_TOOLS = [
+  'pcb_audit', 'pcb_calc', 'pcb_eda', 'pcb_gerber_check', 'pcb_import', 'pcb_memory',
+  'pcb_selftest', 'pcb_signal_check',
+  'si_baseline', 'si_engines', 'si_ibis', 'si_mtl', 'si_rf',
+]
 const ALLOWED_SCHEMA_KEYS = new Set([
   'type', 'oneOf', 'properties', 'required', 'additionalProperties', 'items', 'enum', 'const',
   'description', 'title', 'default', 'examples',
@@ -62,7 +66,7 @@ try {
   const harness = makeHarness(tempRoot)
   const tools = harness.tools
   assert.deepEqual([...tools.keys()].sort(), EXPECTED_TOOLS)
-  ok('apply() registers exactly the 5 pcb_* tools')
+  ok('apply() registers exactly the 13 native tools')
 
   // The skill is loaded from the packaged copy, body without front matter, resources under the package.
   const skill = harness.skill()
@@ -75,15 +79,20 @@ try {
   assert.equal(skill.resourceBase.kind, 'directory')
   assert.equal(skill.resourceBase.path, path.join(pluginDir, 'skill', 'pcb-industrial-design'))
   assert.equal(skill.source, 'bundled')
-  assert.equal(skill.metadata.version, '1.4.0', 'packaged skill version comes from frontmatter metadata.version')
-  assert.ok(existsSync(path.join(skill.resourceBase.path, 'references', '01-placement.md')))
-  assert.ok(existsSync(path.join(skill.resourceBase.path, 'references', '11-ad-cadence-adaptation.md')))
-  assert.ok(existsSync(path.join(skill.resourceBase.path, 'references', '12-si-detection.md')))
-  assert.ok(existsSync(path.join(skill.resourceBase.path, 'scripts', 'pcb_calc.py')))
-  assert.ok(existsSync(path.join(skill.resourceBase.path, 'scripts', 'pcb_import.py')))
-  assert.ok(existsSync(path.join(skill.resourceBase.path, 'scripts', 'pcb_signal_check.py')))
-  assert.ok(existsSync(path.join(skill.resourceBase.path, 'scripts', 'selftest_signal.py')))
-  ok('skill definition: name, description, body, resourceBase, source, v1.4.0 metadata & files')
+  assert.equal(skill.metadata.version, '1.9.0', 'packaged skill version comes from frontmatter metadata.version')
+  assert.equal(readdirSync(path.join(skill.resourceBase.path, 'references')).filter(f => f.endsWith('.md')).length, 17)
+  assert.equal(readdirSync(path.join(skill.resourceBase.path, 'scripts')).filter(f => f.endsWith('.py')).length, 21)
+  for (const rel of [
+    'references/01-placement.md', 'references/11-ad-cadence-adaptation.md',
+    'references/12-si-detection.md', 'references/14-si-engines.md', 'references/17-ibis-ngspice-skrf.md',
+    'scripts/pcb_calc.py', 'scripts/pcb_import.py', 'scripts/pcb_signal_check.py',
+    'scripts/selftest_signal.py', 'scripts/selftest_v18.py',
+    'scripts/si_timing.py', 'scripts/si_mtl.py', 'scripts/si_ibis.py',
+    'scripts/si_rf.py', 'scripts/si_baseline.py', 'scripts/si_engines.py',
+  ]) {
+    assert.ok(existsSync(path.join(skill.resourceBase.path, rel)), `packaged ${rel} exists`)
+  }
+  ok('skill definition: name, description, body, resourceBase, source, v1.9.0 metadata & 17 refs / 21 scripts')
 
   for (const [toolName, tool] of tools) {
     assert.equal(tool.name, toolName)
@@ -216,6 +225,35 @@ try {
       console.log(`SKIP  pcb_eda: gateway not online here (exit ${status.exitCode}): ${status.stdout.split('\n')[0]}`)
     }
     await assert.rejects(() => eda.execute({ action: 'wipe-board' }, execContext()), /unknown action/)
+  }
+
+  // ---- v1.5–v1.9 added native tools --------------------------------------
+  {
+    const checks = [
+      ['pcb_signal_check', ['--help'], /usage: pcb_signal_check\.py/],
+      ['pcb_import', ['--help'], /usage: pcb_import\.py/],
+      ['si_mtl', ['single', '--help'], /usage: si_mtl\.py single/],
+      ['si_ibis', ['detect'], /ngspice:|ltspice:/],
+      ['si_rf', ['detect'], /numpy/],
+      ['si_baseline', ['list'], /ms_zero_t_hj/],
+      ['si_engines', ['detect'], /detected_read_only/],
+    ]
+    for (const [toolName, argv, pattern] of checks) {
+      const tool = tools.get(toolName)
+      const r = await tool.execute({ args: argv }, execContext())
+      assert.equal(r.exitCode, 0, `${toolName}: ${r.stdout + r.stderr}`)
+      assert.match(r.stdout + r.stderr, pattern)
+      await assert.rejects(() => tool.execute({}, execContext()), /"args" is required/)
+    }
+    ok('v1.5–v1.9 script tools: pcb_signal_check, pcb_import, si_mtl, si_ibis, si_rf, si_baseline, si_engines')
+
+    const selftest = tools.get('pcb_selftest')
+    const repo = await selftest.execute({ suite: 'repo' }, execContext())
+    assert.equal(repo.exitCode, 0, repo.stdout + repo.stderr)
+    assert.match(repo.stdout, /REPO CHECK OK/)
+    assert.match(repo.stdout, /references 17 篇 \| scripts 21 个/)
+    await assert.rejects(() => selftest.execute({ suite: 'bogus' }, execContext()), /unknown suite/)
+    ok('pcb_selftest: repo gate on v1.9.0 (17 refs / 21 scripts) and invalid suite path')
   }
 
   console.log(`\nRESULT: ${passed} checks passed`)

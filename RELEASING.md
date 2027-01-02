@@ -3,10 +3,10 @@
 本文给维护者看：如何更新本仓库的公开 npm 包并收录/维持 DSH 社区插件目录。
 
 - 仓库：<https://github.com/liubihaha05/dsh-pcb-industrial-design>
-- npm 包名：`dsh-pcb-industrial-design`（`package.json` 已填好 `repository/homepage/bugs/author`）；**当前版本 `1.1.0`**（内嵌技能 v1.4.0），下文 `1.0.0` 为首次发版示例，发新版时替换为 `package.json` 的版本号。
+- npm 包名：`dsh-pcb-industrial-design`（`package.json` 已填好 `repository/homepage/bugs/author`）；**当前版本 `1.2.0`**（内嵌技能 v1.9.0），下文 `1.0.0` 为首次发版示例，发新版时替换为 `package.json` 的版本号。
 - 发布前置：维护者本机已登录 GitHub CLI 与 npm（见第 1 步）。
-- `dist/` 里是本地打好的两个产物：`.tgz`（`npm publish` / `dsh plugin add` 用，40 个文件、约 165 KB）与 `.zip`（直接发送、解压后作为本地插件安装用）。`dist/` 被 `.gitignore` 忽略，也不会进 npm tarball；精确 SHA-256 看 `dist/SHA256SUMS.txt`。
-- 变更后先跑：`node --check index.js` 与 `node test/plugin.test.mjs`（设置 `PCB_TEST_GERBER_DIR` 指向解压后的 Gerber 样例目录可多跑一项真实核验）；在本机 Windows 上 `PCB_TEST_GERBER_DIR` 已设且 EDA 网关在线时实测 8 项通过。
+- `dist/` 里是本地打好的两个产物：`.tgz`（`npm publish` / `dsh plugin add` 用）与 `.zip`（直接发送、解压后作为本地插件安装用）。`dist/` 被 `.gitignore` 忽略，也不会进 npm tarball；精确 SHA-256 看 `dist/SHA256SUMS.txt`。
+- 变更后先跑：`node --check index.js` 与 `node test/plugin.test.mjs`（设置 `PCB_TEST_GERBER_DIR` 指向解压后的 Gerber 样例目录可多跑一项真实核验）；1.2.0 在本机 Windows 上 `PCB_TEST_GERBER_DIR` 已设、网关离线时实测 9 项通过 / 1 项 SKIP。
 
 ## 1. 登录（需要账号持有者本机交互）
 
@@ -78,15 +78,15 @@ url: https://github.com/<owner>/dsh-pcb-industrial-design
 name: <owner>/dsh-pcb-industrial-design
 category: skill
 description:
-  en: "Packages the PCB industrial design skill with five local tools: engineering calculators, per-user habit memory, Gerber geometry checks, manufacturability metrics and an EasyEDA gateway client."
-  zh: "把 PCB 工业级设计技能封装为插件：提供载流/阻抗计算、按人隔离的习惯记忆、Gerber 几何核验、可制造性指标与嘉立创 EDA 网关五个工具。"
+  en: "Packages the PCB industrial design skill v1.9.0 with 13 native tools: engineering calculators, per-user habit memory, Gerber geometry checks, manufacturability metrics, EasyEDA gateway, signal-line review, AD/Cadence/KiCad import, 2D field solve, IBIS/ngspice/LTspice transient, Touchstone/TDR, error-band baselines and engine detection."
+  zh: "把 PCB 工业级设计技能 v1.9.0 封装为插件：提供载流/阻抗计算、习惯记忆、Gerber 几何核验、可制造性指标、嘉立创 EDA 网关、信号线审查、AD/Cadence/KiCad 导入、多导体 2D 场解、IBIS 三引擎瞬态、Touchstone/TDR、误差带基准与引擎探测共 13 个工具。"
 icon: https://raw.githubusercontent.com/<owner>/dsh-pcb-industrial-design/main/assets/icon-180.png
 ```
 
 4. 提交 PR（标题如 `Add <owner>/dsh-pcb-industrial-design`）。CI 会校验 `dsh.bundle`、仓库年龄（≥1 天）、字段与可生成 README；维护者会读源码核对描述。
 5. 合并后自动出现在 awesome-dsh-plugin.com、dsh-market 与官方 Discover 索引（每日刷新）。
 
-`icon` 是可选的 GitHub 托管位图；本仓库已放 `assets/icon-180.png`，按上面 URL 即可。`category` 也可选 `tools`，但本包的主体是技能 + 5 个工具，`skill` 更贴切。`screenshots.json` 可选，未提供时市场会从 README 抽图。
+`icon` 是可选的 GitHub 托管位图；本仓库已放 `assets/icon-180.png`，按上面 URL 即可。`category` 也可选 `tools`，但本包的主体是技能 + 13 个工具，`skill` 更贴切。`screenshots.json` 可选，未提供时市场会从 README 抽图。
 
 可选的本地预检（在 fork 后）：
 
@@ -103,7 +103,7 @@ node scripts/generate-readme.mjs   # 跑与 CI 相同的条目校验；通过后
 - [ ] `gh repo view <owner>/dsh-pcb-industrial-design` 可访问、公开、topics 含 `dsh-plugin`；
 - [ ] `npm view dsh-pcb-industrial-design dist-tags.latest` 为你的目标版本且 tarball 能下载；
 - [ ] 新 profile：`dsh plugin --profile <name> add dsh-pcb-industrial-design@1.0.0` 安装成功；
-- [ ] 新会话中 `pcb-industrial-design` 出现在技能目录、5 个 `pcb_*` 工具可见；
+- [ ] 新会话中 `pcb-industrial-design` v1.9.0 出现在技能目录、13 个原生工具可见；
 - [ ] 社区 PR 合并后，dsh-market / 官方 Discover 能搜到本插件。
 
 ## 7. 收录后用户的安装方式

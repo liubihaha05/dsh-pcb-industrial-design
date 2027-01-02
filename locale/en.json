@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "PCB industrial design",
-    "description": "Packages the PCB industrial design skill v1.4.0: placement, routing, DFM, 12-gate review, IPC-2581/CSV import for AD/Cadence/KiCad and signal-integrity geometry pre-checks, plus the pcb_calc, pcb_memory, pcb_gerber_check, pcb_audit and pcb_eda tools. Needs local Python 3.8+ (Pillow for Gerber geometry checks); live EasyEDA editing needs EasyEDA Pro 4.1.x with Run API Gateway enabled."
+    "description": "Packages the PCB industrial design skill v1.9.0: placement, routing, DFM, 12-gate review, multi-conductor 2D field solve, IBIS + ngspice/LTspice channel transient, Touchstone/TDR, error-band baselines, IPC-2581/CSV import for AD/Cadence/KiCad, plus 13 native tools (pcb_calc, pcb_memory, pcb_gerber_check, pcb_audit, pcb_eda, pcb_signal_check, pcb_import, si_mtl, si_ibis, si_rf, si_baseline, si_engines, pcb_selftest). Needs local Python 3.8+ (Pillow for Gerber geometry checks); LTspice is invoked from a local install and never bundled; live EasyEDA editing needs EasyEDA Pro 4.1.x with Run API Gateway enabled."
   }
 }

@@ -5,7 +5,7 @@
  *   1. Registers the packaged skill (skill/pcb-industrial-design/SKILL.md + references + scripts) as a
  *      runtime skill, so installing this bundle is enough — no hand copy into
  *      ~/.dsh/skills is required.
- *   2. Registers five native tools that run the packaged Python scripts with the
+ *   2. Registers native tools that run the packaged Python scripts with the
  *      right interpreter, UTF-8 decoding and the calling session's workspace as cwd.
  *
  * Host-only: no browser/Client half. It has no npm dependencies and imports only
@@ -26,7 +26,7 @@ const SCRIPTS_DIR = path.join(SKILL_DIR, 'scripts')
 export const name = 'pcb-industrial-design'
 export const inject = ['tools', 'skills']
 
-/** Appended to the registered instruction body only; files in skill/ stay byte-identical to v1.4.0. */
+/** Appended to the registered instruction body only; files in skill/ stay byte-identical to v1.9.0. */
 const DSH_HOST_NOTE = [
   '',
   '',
@@ -35,7 +35,8 @@ const DSH_HOST_NOTE = [
   '## DSH 宿主补充说明（由插件 dsh-pcb-industrial-design 注入，非上游原文）',
   '',
   '- 本技能由 DSH 插件提供。脚本路径以本技能的 Base directory 为准（`<base>/scripts/...`）；会话当前目录是工作区，不是技能目录。',
-  '- 优先使用插件工具：`pcb_calc`、`pcb_memory`、`pcb_gerber_check`、`pcb_audit`、`pcb_eda`。它们已处理脚本路径、Python 解释器、UTF-8 与项目 cwd。',
+  '- 优先使用插件工具：基础工具 `pcb_calc`、`pcb_memory`、`pcb_gerber_check`、`pcb_audit`、`pcb_eda`；信号/导入/仿真工具 `pcb_signal_check`、`pcb_import`、`pcb_selftest`、`si_timing`、`si_mtl`、`si_ibis`、`si_rf`、`si_baseline`、`si_engines`。它们已处理脚本路径、Python 解释器、UTF-8 与项目 cwd。',
+  '- v1.9.0 的 LTspice 引擎只探测并调用本机已安装的免费闭源 LTspice（不打包、不再分发）；未安装时自动回退 ngspice → 内置行波法。',
   '- §8 的 `.workbuddy/memory/YYYY-MM-DD.md` 是 WorkBuddy 宿主的日志惯例，DSH 不强制。DSH 中项目日志用 `pcb_memory` 的 `log`（写入 `<项目>/.pcb-memory/review-log.md`），个人习惯用 `remember`。',
   '- 个人记忆位于 `~/.pcb-industrial-design/memory/`，项目事实位于当前项目 `.pcb-memory/`，均不写插件包目录；换机迁移用 `export` / `import`。',
 ].join('\n')
@@ -150,7 +151,7 @@ function readSkillDefinition() {
     path: SKILL_MD,
     resourceBase: { kind: 'directory', path: SKILL_DIR },
     source: 'bundled',
-    metadata: { version: valueOf('version') || '1.4.0', license: 'Apache-2.0' },
+    metadata: { version: valueOf('version') || '1.9.0', license: 'Apache-2.0' },
   }
 }
 
@@ -322,6 +323,33 @@ export function apply(ctx, config = {}) {
     source: skill.source,
     metadata: skill.metadata,
   })
+
+  // Generic argv pass-through for the packaged v1.5–v1.9 scripts.
+  // All schemas stay inside the DSH dsh-tools enforced JSON Schema subset.
+  const registerScriptTool = ({ toolName, scriptName, description, timeoutMs, maxArgs = 60, maxArgLen = 200000 }) => {
+    ctx.tools.register(makeTool({
+      toolName,
+      timeoutMs,
+      description,
+      parameters: object({
+        args: {
+          type: 'array',
+          items: { type: 'string' },
+          description: `${scriptName} 的完整 argv（不含解释器与脚本路径），所有项必须是字符串；不经 shell 执行。`,
+        },
+      }, ['args']),
+      async execute(raw, exec) {
+        const parsed = asRecord(raw, toolName)
+        const argv = optionalStringArray(parsed, 'args', toolName, { allowEmpty: false })
+        if (!argv) throw new Error(`${toolName}: "args" is required, e.g. ["--help"]`)
+        if (argv.length > maxArgs || argv.some(item => item.length > maxArgLen)) {
+          throw new Error(`${toolName}: too many or too long arguments`)
+        }
+        const python = await getPython()
+        return runPython(python, scriptName, argv, { cwd: sessionCwd(exec), signal: exec.signal, timeoutMs })
+      },
+    }))
+  }
 
   // ---------------------------------------------------------------- pcb_calc
   ctx.tools.register(makeTool({
@@ -551,6 +579,100 @@ export function apply(ctx, config = {}) {
       }
       const python = await getPython()
       return runPython(python, 'lc_gateway.py', [action, ...extra], { cwd: sessionCwd(exec), signal: exec.signal, timeoutMs: 900000 })
+    },
+  }))
+
+  // ---------------------------------------------------------------- v1.5–v1.9 added scripts
+
+  // ---------------------------------------------------------------- pcb_signal_check
+  registerScriptTool({
+    toolName: 'pcb_signal_check',
+    scriptName: 'pcb_signal_check.py',
+    timeoutMs: 600000,
+    description: '用技能自带的 pcb_signal_check.py 做企业级信号线审查（14 类规则、真实叠层 ps 级时延、lane-to-clock 到达时间、G3-lite 通道仿真、多导体 2D 场解串扰）。args 原样传给脚本，如 ["snap.json","--json","si.json"]、["snap.json","--profile","mipi_csi","--rise-time-ns","0.5"]、["snap.json","--stackup","stackup.json","--simulate","--mtl"]；省略 snapshot 时现场读嘉立创网关。无法判定的项输出 not_applicable，不臆造合格。',
+  })
+
+  // ---------------------------------------------------------------- pcb_import
+  registerScriptTool({
+    toolName: 'pcb_import',
+    scriptName: 'pcb_import.py',
+    timeoutMs: 600000,
+    description: '用技能自带的 pcb_import.py 把 Altium Designer / Cadence Allegro / KiCad 的板级数据转成统一快照（输出单位恒为 mil），供 pcb_audit / pcb_signal_check 审计。args 原样传给脚本，如 ["--from","ipc2581","board.cvg","-o","snap.json","--unit","mm"]、["--from","csv","./csv_dir","-o","snap.json"]、["--from","json","raw.json","-o","snap.json"]。',
+  })
+
+  // ---------------------------------------------------------------- si_mtl
+  registerScriptTool({
+    toolName: 'si_mtl',
+    scriptName: 'si_mtl.py',
+    timeoutMs: 600000,
+    description: '用技能自带的 si_mtl.py 做多导体 2D 准静态场解（有限铜厚、微带阻焊、多层介质）与多攻击线 NEXT/FEXT 串扰。args 原样传给脚本；子命令 single（单线 Z0/εeff/td）、pair（耦合对 Zdiff/Zcommon 与 NEXT/FEXT）、xtalk（多攻击线串扰），例如 ["single","--help"]、["pair","--help"]。优先用 --help 查看当前参数；缺 numpy 时自动回退纯 Python。',
+  })
+
+  // ---------------------------------------------------------------- si_ibis
+  registerScriptTool({
+    toolName: 'si_ibis',
+    scriptName: 'si_ibis.py',
+    timeoutMs: 900000,
+    description: '用技能自带的 si_ibis.py 解析 IBIS 模型并做驱动等效 + 通道瞬态，支持内置行波法 / ngspice 47 / LTspice 26 三引擎互校（auto 顺序 ngspice → ltspice → internal）。args 原样传给脚本；子命令 detect（探测引擎）、parse（解析 .ibs）、sim（瞬态仿真，支持 --engine internal|ngspice|ltspice|auto）。LTspice 为免费闭源软件，本包不打包，只调用本机已安装副本。',
+  })
+
+  // ---------------------------------------------------------------- si_rf
+  registerScriptTool({
+    toolName: 'si_rf',
+    scriptName: 'si_rf.py',
+    timeoutMs: 600000,
+    description: '用技能自带的 si_rf.py 做 Touchstone (.s1p/.s2p) 频域指标与时域 TDR（scikit-rf 可选，缺失时纯标准库回退）。args 原样传给脚本；子命令 detect（探测 numpy/scikit-rf）、s2p（分析 S 参数文件），例如 ["detect"]、["s2p","--help"]。',
+  })
+
+  // ---------------------------------------------------------------- si_baseline
+  registerScriptTool({
+    toolName: 'si_baseline',
+    scriptName: 'si_baseline.py',
+    timeoutMs: 600000,
+    description: '用技能自带的 si_baseline.py 跑误差带基准检查：用独立闭式解/恒等式给多导体场解（si_mtl）定带宽。args 原样传给脚本，如 ["check"]、["check","--json"]、["list"]。',
+  })
+
+  // ---------------------------------------------------------------- si_engines
+  registerScriptTool({
+    toolName: 'si_engines',
+    scriptName: 'si_engines.py',
+    timeoutMs: 900000,
+    description: '用技能自带的 si_engines.py 做 G3-lite 数值/解析预仿真与外部 SI/PI 引擎桥接。args 原样传给脚本；子命令 detect（只读探测本机引擎与能力边界）、channel、pdn、via、touchstone、bridge（解析 HyperLynx 等外部引擎报告），例如 ["detect"]。',
+  })
+
+  // ---------------------------------------------------------------- pcb_selftest
+  const SELFTEST_SUITES = {
+    v18: 'selftest_v18.py',
+    signal: 'selftest_signal.py',
+    timing: 'selftest_timing.py',
+    engines: 'selftest_engines.py',
+    memory: 'selftest_memory.py',
+    gateway: 'selftest_gateway.py',
+    repo: 'repo_check.py',
+  }
+  ctx.tools.register(makeTool({
+    toolName: 'pcb_selftest',
+    timeoutMs: 900000,
+    description: '运行技能包自带的纯本地自测/发布门禁脚本（临时目录，不碰真实画像、不联网）。suite 必填：v18（v1.8+ SI/IBIS/LTspice 三引擎 54 项）、signal（导入/信号线/阻抗 30 项）、timing（ps 级时延与通道仿真）、engines（G3-lite 引擎）、memory（记忆 37 项）、gateway（假网关 40 项）、repo（26 项发布门禁）；可选 args 原样追加。',
+    parameters: object({
+      suite: { type: 'string', enum: Object.keys(SELFTEST_SUITES), description: '要运行的自测套件。' },
+      args: {
+        type: 'array',
+        items: { type: 'string' },
+        description: '可选：追加给自测脚本的 argv（不经 shell）；大多数套件无需参数。',
+      },
+    }, ['suite']),
+    async execute(raw, exec) {
+      const parsed = asRecord(raw, 'pcb_selftest')
+      const suite = requireString(parsed, 'suite', 'pcb_selftest')
+      const scriptName = SELFTEST_SUITES[suite]
+      if (!scriptName) throw new Error(`pcb_selftest: unknown suite "${suite}"`)
+      const extra = optionalStringArray(parsed, 'args', 'pcb_selftest') ?? []
+      if (extra.length > 20 || extra.some(item => item.length > 4000)) {
+        throw new Error('pcb_selftest: too many or too long arguments')
+      }
+      const python = await getPython()
+      return runPython(python, scriptName, extra, { cwd: sessionCwd(exec), signal: exec.signal, timeoutMs: 900000 })
     },
   }))
 }

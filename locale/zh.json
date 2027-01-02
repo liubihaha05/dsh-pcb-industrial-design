@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "PCB 工业级设计与评审",
-    "description": "把 PCB 工业级设计技能 v1.4.0 做成 DeepSeek Harness 插件：内置布局、布线、DFM、12 项投板门禁、AD/Cadence/KiCad 导入与信号线稳定性几何预筛，并提供 pcb_calc（载流/多模型阻抗/钢网计算）、pcb_memory（按人隔离的习惯记忆）、pcb_gerber_check（Gerber 独立几何核验）、pcb_audit（可制造性指标）和 pcb_eda（嘉立创 EDA 网关）工具。需要本机 Python 3.8+；Gerber 核验需 Pillow；实时改板需 EasyEDA Pro 4.1.x 并已开启 Run API Gateway 桥接。"
+    "description": "把 PCB 工业级设计技能 v1.9.0 做成 DeepSeek Harness 插件：内置布局、布线、DFM、12 项投板门禁、多导体 2D 场解、IBIS + ngspice/LTspice 三引擎通道瞬态、Touchstone/TDR 与误差带基准，并提供 13 个原生工具（pcb_calc、pcb_memory、pcb_gerber_check、pcb_audit、pcb_eda、pcb_signal_check、pcb_import、si_mtl、si_ibis、si_rf、si_baseline、si_engines、pcb_selftest）。需要本机 Python 3.8+；Gerber 核验需 Pillow；LTspice 只调用本机已安装副本不打包；实时改板需 EasyEDA Pro 4.1.x 并已开启 Run API Gateway 桥接。"
   }
 }
