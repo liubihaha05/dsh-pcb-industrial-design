@@ -3,10 +3,10 @@
 本文给维护者看：如何更新本仓库的公开 npm 包并收录/维持 DSH 社区插件目录。
 
 - 仓库：<https://github.com/liubihaha05/dsh-pcb-industrial-design>
-- npm 包名：`dsh-pcb-industrial-design`（`package.json` 已填好 `repository/homepage/bugs/author`）；**当前版本 `1.2.0`**（内嵌技能 v1.9.0），下文 `1.0.0` 为首次发版示例，发新版时替换为 `package.json` 的版本号。
+- npm 包名：`dsh-pcb-industrial-design`（`package.json` 已填好 `repository/homepage/bugs/author`）；**当前版本 `1.2.1`**（内嵌技能 v1.9.0），下文 `1.0.0` 为首次发版示例，发新版时替换为 `package.json` 的版本号。
 - 发布前置：维护者本机已登录 GitHub CLI 与 npm（见第 1 步）。
 - `dist/` 里是本地打好的两个产物：`.tgz`（`npm publish` / `dsh plugin add` 用）与 `.zip`（直接发送、解压后作为本地插件安装用）。`dist/` 被 `.gitignore` 忽略，也不会进 npm tarball；精确 SHA-256 看 `dist/SHA256SUMS.txt`。
-- 变更后先跑：`node --check index.js` 与 `node test/plugin.test.mjs`（设置 `PCB_TEST_GERBER_DIR` 指向解压后的 Gerber 样例目录可多跑一项真实核验）；1.2.0 在本机 Windows 上 `PCB_TEST_GERBER_DIR` 已设、网关离线时实测 9 项通过 / 1 项 SKIP。
+- 变更后先跑：`node --check index.js` 与 `node test/plugin.test.mjs`（设置 `PCB_TEST_GERBER_DIR` 指向解压后的 Gerber 样例目录可多跑一项真实核验）；1.2.1 在本机 Windows 上网关离线时实测 8 项通过 / 1 项 SKIP（设置 `PCB_TEST_GERBER_DIR` 可多跑一项 Gerber 核验，共 9 通过 / 1 SKIP）。
 
 ## 1. 登录（需要账号持有者本机交互）
 
